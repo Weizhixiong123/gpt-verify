@@ -4,25 +4,52 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#f7f7f5" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#212121" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f3f7ff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101828" media="(prefers-color-scheme: dark)">
 <title>手机号验证 - GPT 速充</title>
 <link rel="icon" type="image/svg+xml" href="__BASE__/logo.svg">
 <link rel="stylesheet" href="__BASE__/theme.css">
 <style>
-  :root { --logo: url('__BASE__/logo.svg'); }
-  main.container, .topnav .container { max-width: 640px; }
-
-  .page-title { text-align: center; padding: 48px 0 32px; }
-  .page-title h1 { font-size: 40px; font-weight: 300; line-height: 1.2; margin: 0 0 10px; letter-spacing: -.02em; }
-  .page-title p { margin: 0; color: var(--text-2); font-size: 16px; }
-
-  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); padding: 32px; }
-  .label { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 14px; font-weight: 500; color: var(--text-2); }
-
-  #cdk { font: 500 18px/1.4 var(--mono); letter-spacing: 1px; text-transform: uppercase; padding: 14px 16px; }
-  #cdk::placeholder { letter-spacing: 1px; color: var(--muted); }
-  .panel .primary { margin-top: 16px; padding: 13px; font-size: 16px; }
+  :root {
+    --logo: url('__BASE__/logo.svg');
+    --bg: #f3f7ff; --text: #142544; --text-2: #516481; --muted: #657795;
+    --line: #dfe7f4; --soft: #eef4ff; --primary: #285dea; --primary-h: #174bd4;
+    --accent: var(--primary); --shadow: 0 6px 24px #22498008, 0 2px 4px #22498004;
+    --display: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #101828; --card: #19253b; --text: #eff5ff; --text-2: #c0cde4; --muted: #a1b3cf;
+      --line: #32425b; --soft: #223454; --primary: #3567ec; --primary-h: #4173fb;
+      --on-primary: white; --accent: #8fb4ff; --danger: #ff8985;
+    }
+  }
+  body { min-height: 100vh; background: linear-gradient(180deg, var(--soft), var(--bg) 460px); }
+  .container { max-width: clamp(1220px, 80vw, 1480px); }
+  .topnav { background: var(--card); border-color: var(--line); }
+  .topnav .container { height: 70px; }
+  .logo { font: 700 21px var(--display); }
+  .brand-icon { width: 34px; height: 34px; color: var(--accent); }
+  .icon { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  .home { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--text-2); text-decoration: none; }
+  .home:hover { color: var(--accent); }
+  .home .icon { width: 16px; }
+  .nav-void:not([hidden]) + .home { display: none; }
+  .page-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 28px; }
+  .page-title h1 { font: 700 clamp(30px, 2.3vw, 42px)/1.25 var(--display); margin: 0 0 10px; }
+  .page-title p { margin: 0; color: var(--text-2); font-size: 15px; text-wrap: pretty; }
+  .message-art { width: 30%; max-width: 228px; flex: none; }
+  button, .btn { border-radius: 10px; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  .label { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; font-size: 16px; font-weight: 600; }
+  .entry { position: relative; }
+  #cdk { background: var(--card); font: 500 19px/1.4 var(--mono); letter-spacing: 1px; text-transform: uppercase; padding: 15px 78px 15px 18px; border-color: color-mix(in srgb, var(--muted) 28%, var(--line)); }
+  #cdk::placeholder { color: color-mix(in srgb, var(--muted) 74%, var(--card)); }
+  #cdk:focus { border-color: var(--accent); box-shadow: 0 0 0 4px var(--soft); }
+  #paste { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); background: transparent; color: var(--accent); font-size: 14px; padding: 10px; }
+  #paste:hover { background: var(--soft); }
+  #paste .icon { width: 17px; }
+  .panel .primary { margin-top: 20px; padding: 15px; font-size: 16px; font-weight: 600; gap: 10px; box-shadow: 0 5px 12px #285dea24; }
 
   /* 号码 / 验证码：DIN 数字，像电表读数 */
   .reading { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 20px; border-radius: 14px; background: var(--soft); }
@@ -34,22 +61,21 @@
   .reading.phone .num-box { flex: 1; min-width: 0; }
   .reading.phone .v { font-size: 34px; }
   .reading.phone button { margin-left: 12px; }
-  .reading.code .v { font-size: 56px; letter-spacing: .08em; }
   .reading button { flex: none; }
 
   .meta { display: flex; justify-content: space-between; gap: 12px; margin-top: 12px; font-size: 13px; color: var(--muted); }
   .meta b { color: var(--text); font-weight: 600; font-family: var(--num); font-size: 15px; }
 
-  .todo { list-style: none; counter-reset: s; margin: 24px 0 0; padding: 20px 0 0; border-top: 1px solid var(--line); }
-  .todo li { counter-increment: s; display: flex; gap: 14px; padding: 5px 0; color: var(--text-2); }
-  .todo li::before { content: counter(s); font: 500 16px/1.5 var(--num); color: var(--muted); width: 12px; flex: none; }
+  .todo { list-style: none; counter-reset: s; margin: 0; padding: 0; }
+  .todo li { counter-increment: s; display: flex; gap: 10px; padding: 5px 0; font-size: 14px; color: var(--text-2); }
+  .todo li::before { content: counter(s); font: 600 13px/22px var(--num); background: var(--soft); color: var(--accent); width: 22px; height: 22px; text-align: center; border-radius: 50%; flex: none; }
   .todo b { color: var(--text); font-weight: 600; }
   /* 第 2 步配图：「短信」按钮在左 / 在右两种界面 */
   .sms-pick { display: block; margin-top: 8px; }
   .sms-pick-note { display: block; font-size: 13px; color: var(--muted); }
   .sms-pics { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
   .sms-pics figure { margin: 0; min-width: 0; }
-  .sms-pics img { display: block; width: 100%; height: 120px; object-fit: contain;
+  .sms-pics img { display: block; width: 100%; height: 92px; object-fit: contain;
                   border: 1px solid var(--line); border-radius: 10px; background: #fff; }
   .sms-pics figcaption { margin-top: 4px; font-size: 12px; color: var(--muted); text-align: center; }
 
@@ -62,9 +88,19 @@
   .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
   .acts button { padding: 11px 12px; font-size: 14px; }
 
-  .done-head { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; font-size: 16px; font-weight: 600; }
-  .done-head svg { width: 22px; height: 22px; color: var(--accent); }
-  .sms { margin: 14px 0 0; color: var(--text-2); font-size: 14px; }
+  /* 收码结果 */
+  .received .steps4 { display: none; }
+  .result { background: var(--soft); border-radius: 16px; padding: 24px 28px 18px; }
+  .done-head { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 16px; }
+  .done-head svg { width: 21px; height: 21px; color: #09ac8c; }
+  .code-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin: 10px 0 16px; }
+  .code { font: 600 clamp(48px, 4vw, 76px)/1.15 var(--num); letter-spacing: .07em; font-variant-numeric: tabular-nums; color: var(--accent); overflow-wrap: anywhere; }
+  .code span:nth-child(4) { margin-left: .25em; }
+  .copy-code { flex: none; min-width: 144px; padding: 14px 18px; font-size: 16px; font-weight: 600; gap: 9px; box-shadow: 0 4px 10px #285dea22; }
+  .copy-code::before { content: ''; width: 18px; height: 18px; background: currentColor; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Crect x='8' y='8' width='13' height='13' rx='2'/%3E%3Cpath d='M15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1'/%3E%3C/svg%3E") center / contain no-repeat; }
+  .sms { border-top: 1px dashed color-mix(in srgb, var(--accent) 24%, var(--line)); padding-top: 14px; margin: 0; color: var(--text-2); font-size: 14px; overflow-wrap: anywhere; }
+  .sms:empty { display: none; }
+
   /* 收到码后仍显示用过的号码 */
   .used-phone { display: flex; align-items: center; gap: 0; margin-top: 16px; border: 1px solid var(--line); border-radius: 14px; }
   .used-phone > div { padding: 12px 16px; }
@@ -74,31 +110,21 @@
   .used-phone .ph b { font: 500 20px/1.3 var(--num); font-variant-numeric: tabular-nums; }
   .used-phone .dial { color: var(--text-2); margin-right: 8px; }
   .used-phone button { flex: none; margin-right: 14px; }
-  .tip { margin: 20px 0 0; padding: 12px 16px; border-radius: 12px; background: var(--soft); color: var(--text-2); font-size: 13px; }
-  /* 验证成功后的 Plus 充值推荐：浅绿底，和「已完成」的绿色呼应 */
-  .promo { margin: 20px 0 0; padding: 16px 18px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line));
-           background: color-mix(in srgb, var(--accent) 8%, var(--card)); }
-  .promo-home { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
-  .promo-title { margin: 0; font-size: 16px; font-weight: 600; }
+  .tip { margin: 16px 0 0; color: var(--text-2); font-size: 13px; text-align: center; }
+  .received .reset { color: var(--accent); text-decoration: none; }
+  .received .reset:hover { background: var(--soft); }
+
   .promo-text { margin: 6px 0 0; font-size: 14px; color: var(--text-2); }
-  .promo-link { padding: 6px 14px; border-color: color-mix(in srgb, var(--accent) 30%, var(--line));
-                background: var(--card); color: var(--text); font-size: 13px; }
-  .promo-link:hover { background: var(--soft); }
-  .promo-support { margin-top: 12px; padding-top: 6px; border-top: 1px solid color-mix(in srgb, var(--accent) 20%, var(--line)); }
-  .promo-text b { color: var(--accent); font: 600 18px var(--num); }
-  .promo-text b.hl { font-family: inherit; font-size: 15px; }
-  .promo-wx { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; padding-top: 12px;
-              border-top: 1px solid color-mix(in srgb, var(--accent) 20%, var(--line)); font-size: 14px; }
-  .promo-wx b { font: 500 17px var(--num); }
-  .promo-wx button { white-space: nowrap; }
+  .promo-link { margin-top: 16px; display: inline-flex; align-items: center; gap: 6px; color: var(--accent); font-size: 14px; font-weight: 600; text-decoration: none; }
+  .promo-link:hover { text-decoration: underline; }
+  .promo-link .icon { width: 16px; }
+  .promo-text b { color: var(--accent); }
 
   /* 仅限 ChatGPT 的提示：很多买家没注意到，放在输入框下和号码下各提醒一次 */
-  .only-gpt { display: flex; gap: 8px; margin: 14px 0 0; padding: 10px 14px; border-radius: 12px; font-size: 13px; line-height: 1.6;
-              background: color-mix(in srgb, var(--warn) 10%, transparent); color: var(--text-2); }
-  .only-gpt::before { content: '!'; flex: none; width: 18px; height: 18px; margin-top: 2px; border-radius: 50%; background: var(--warn);
-                      color: #fff; font: 700 12px/18px var(--font); text-align: center; }
-  .only-gpt b { color: var(--text); font-weight: 600; }
-  .page-title p b { color: var(--text); font-weight: 600; }
+  .only-gpt { display: flex; gap: 8px; align-items: flex-start; margin: 14px 0 0; font-size: 14px; color: var(--text-2); }
+  .only-gpt .icon { width: 17px; height: 22px; color: var(--accent); }
+  .only-gpt b { color: var(--text); }
+
   .replaced { margin: 0 0 16px; padding: 12px 16px; border-radius: 12px; font-size: 13px; background: color-mix(in srgb, var(--warn) 12%, transparent); color: var(--text); }
   .route { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line); border-radius: 14px; margin: 0 0 18px; }
   .route > div { padding: 12px 16px; }
@@ -107,19 +133,18 @@
   .route b { display: block; margin-top: 2px; font-size: 18px; font-weight: 600; }
   #p-rate { font-family: var(--num); color: var(--accent); }
 
-  /* 线路排名：卡片底部的一条浅底色带，像仪表读数 */
-  .rank { padding: 20px 22px 22px; background: var(--card); border: 1px solid var(--line); border-radius: 20px; }
+
   .rank-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
   .rank-head h2 { margin: 0; font-size: 14px; font-weight: 600; }
   .rank-head span { font-size: 12px; color: var(--muted); }
-  .rank-grid { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 24px; row-gap: 16px; }
+  .rank-grid { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(6, 1fr); column-gap: 24px; row-gap: 16px; }
   .rank-grid li { min-width: 0; }
   .rank-grid .top { display: flex; align-items: baseline; gap: 8px; font-size: 14px; color: var(--text-2); }
   .rank-grid .n { font: 500 13px var(--num); color: var(--muted); }
-  .rank-grid .you { margin-left: auto; font-size: 11px; color: var(--accent); }
+  .rank-grid .you { font: 500 11px var(--font); color: var(--accent); white-space: nowrap; }
   .rank-grid .p { display: block; margin-top: 2px; font: 500 28px/1.1 var(--num); font-variant-numeric: tabular-nums; letter-spacing: -.01em; color: var(--text); }
   .rank-grid .bar { display: block; margin-top: 8px; height: 3px; border-radius: 99px; background: var(--line); overflow: hidden; }
-  .rank-grid .bar i { display: block; height: 100%; border-radius: 99px; background: var(--text-2); }
+  .rank-grid .bar i { display: block; height: 100%; border-radius: 99px; background: color-mix(in srgb, var(--accent) 52%, var(--line)); }
   .rank-grid li:first-child .bar i { background: var(--accent); }
   /* 用户当前号码所在的国家 */
   .rank-grid li.on .top { color: var(--text); font-weight: 600; }
@@ -132,19 +157,15 @@
   .reset { display: block; margin: 16px auto 0; background: none; border: 0; padding: 4px 8px; color: var(--muted); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
   .reset:hover { background: none; color: var(--text); }
 
-  /* 流程：细线分隔的横排 */
-  /* 进度条：每一步顶部一条线，走到的步骤线和编号变绿 */
-  .steps4 { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 0 0 20px; padding: 0; }
-  .steps4 .s { display: flex; gap: 10px; padding: 12px 0 0; border-top: 3px solid var(--line); transition: border-color .3s; }
-  .steps4 .n { font: 500 20px/1.2 var(--num); color: var(--muted); transition: color .3s; }
-  .steps4 b { display: block; font-size: 14px; font-weight: 600; color: var(--text-2); transition: color .3s; }
-  .steps4 span { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
-  .steps4 .s.on { border-top-color: var(--accent); }
-  .steps4 .s.on .n { color: var(--accent); }
-  .steps4 .s.on b { color: var(--text); }
-
-
-  footer.container { max-width: 640px; }
+  .steps4 { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); margin: 0 0 26px; padding: 0 0 26px; border-bottom: 1px solid var(--line); }
+  .steps4 .s { position: relative; text-align: center; color: var(--text-2); }
+  .steps4 .n { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; margin: 0 auto 10px; background: var(--soft); font: 600 18px var(--num); }
+  .s + .s::before { content: ''; position: absolute; height: 2px; background: var(--line); top: 17px; left: calc(-50% + 28px); right: calc(50% + 28px); }
+  .steps4 b { font-size: 15px; }
+  .steps4 span { display: block; color: var(--muted); font-size: 12px; margin-top: 3px; }
+  .steps4 .on b { color: var(--accent); }
+  .steps4 .on .n, .steps4 .on::before { background: var(--primary); color: white; }
+  .steps4 .on .n { box-shadow: 0 0 0 5px var(--soft); }
 
   /* 确认弹窗：和主卡片同一套样式；手机上从底部弹出 */
   .cfm { width: min(420px, calc(100vw - 32px)); max-width: none; padding: 0; border: 1px solid var(--line); border-radius: 20px;
@@ -165,86 +186,127 @@
   }
   @media (prefers-reduced-motion: reduce) { .cfm[open] { animation: none; } }
 
-  /* 布局：全部内容放在同一个面板里（页面上唯一有圆角和阴影的外框），不再拼一张张小卡片。
-     宽屏：左边浅灰侧栏（联系客服在最上面，然后是使用前请注意），右边白色操作区（步骤条 → 表单/号码 → 线路排名，细线分隔）。
-     窄屏：同一个面板竖排：使用前请注意 → 操作区 → 联系客服 → 线路排名。
-     买家反馈看不到客服：手机上原来排在线路排名后面、页面最底部，现在紧跟在操作区下面，并做成浅绿底的独立区块 */
-  .layout { display: grid; grid-template-columns: minmax(0, 1fr); background: var(--card); border: 1px solid var(--line);
-            border-radius: 24px; box-shadow: var(--shadow); overflow: hidden; }
-  .rail { display: contents; }
-  .note-card { order: 1; }
-  .center { order: 2; }
-  .contact { order: 3; }
-  .layout > .rank { order: 4; }
+  main.container { padding-top: clamp(36px, 7vh, 112px); }
+  .layout {
+    --inset: clamp(28px, 3vw, 54px);
+    display: grid; grid-template-columns: minmax(0, 1.85fr) minmax(340px, 1fr);
+    background: var(--card); border-radius: 26px; border: 1px solid var(--line);
+    box-shadow: 0 16px 56px #2249800c, 0 2px 6px #22498005; overflow: hidden;
+  }
+  .center { padding: var(--inset); min-width: 0; }
+  .received .center { padding-bottom: 26px; }
+  .rail {
+    display: flex; flex-direction: column; justify-content: center; min-width: 0;
+    padding: 32px clamp(24px, 2.4vw, 44px); border-left: 1px solid var(--line);
+    background: color-mix(in srgb, var(--soft) 45%, var(--card));
+  }
+  .rail:has(.guide:not([hidden])) { justify-content: flex-start; }
+  .rail > :not([hidden]) ~ :not([hidden]) { border-top: 1px solid var(--line); margin-top: 24px; padding-top: 24px; }
+  .nav-void:hover:not(:disabled) { color: var(--danger); border-color: currentColor; }
 
-  .center { padding: 24px 22px 20px; }
-  /* 操作区和排名在面板里平铺，去掉它们自己的卡片外观 */
-  .layout .panel { background: none; border: 0; border-radius: 0; box-shadow: none; padding: 0; }
-  .layout > .rank { padding: 20px 22px 24px; background: none; border: 0; border-radius: 0; border-top: 1px solid var(--line); }
-  .center .formerr { margin-top: 16px; }
-  .links { display: flex; justify-content: center; gap: 20px; margin-top: 18px; }
-  .links .reset { margin: 0; }
-  .nav-void { color: var(--text-2); font-size: 13px; }
-  .nav-void:hover:not(:disabled) { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 40%, var(--line)); background: transparent; }
-
-  .note-card, .contact { padding: 18px 22px; background: color-mix(in srgb, var(--soft) 60%, var(--card)); }
-  .note-card { border-bottom: 1px solid var(--line); }
-  .contact { border-top: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line)); background: color-mix(in srgb, var(--accent) 8%, var(--card)); }
-  .contact h2::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
-  .note-card h2, .contact h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 15px; font-weight: 600; }
-  .note-card h2::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--warn); }
-  .note-card ul { margin: 0; padding: 0 0 0 18px; }
-  .note-card li { font-size: 14px; line-height: 1.75; color: var(--text-2); }
+  .note-card summary, .rail h2, .rank-head h2 { display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 600; }
+  h2 .icon { color: var(--accent); width: 22px; height: 22px; }
+  .note-card summary { cursor: pointer; }
+  .note-card summary::-webkit-details-marker { display: none; }
+  .note-card summary::after { content: ''; width: 7px; height: 7px; border: solid var(--muted); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); margin-left: auto; }
+  .note-card[open] summary::after { transform: rotate(225deg); }
+  .note-card ul { margin: 12px 0 0; padding-left: 17px; }
+  .note-card li, .ct-alert { font-size: 14px; line-height: 1.75; color: var(--text-2); }
+  .note-card li::marker { color: var(--accent); }
   .note-card li + li { margin-top: 8px; }
-  .note-card b { color: var(--text); font-weight: 600; }
+  .note-card b { color: var(--text); }
+  .ct-alert { margin: 0 0 6px; }
+  .ct-row button.sm { background: var(--soft); color: var(--accent); border: none; padding: 6px 10px; border-radius: 7px; }
+  .ct-row button.sm:hover { background: var(--primary); color: white; }
 
-  .ct-alert { margin: 0 0 8px; font-size: 16px; font-weight: 700; line-height: 1.5; color: var(--text); }
-  .ct-alert em { font-style: normal; color: var(--danger); }
   .red { color: var(--danger) !important; font-weight: 600; }
   .ct-row { display: flex; align-items: center; gap: 12px; padding: 9px 0; }
   .ct-row + .ct-row { border-top: 1px solid color-mix(in srgb, var(--accent) 20%, var(--line)); }
-  /* 微信是主要联系方式：号码放大，复制按钮用实心 */
-  #ct-wx b { font-size: 20px; font-weight: 600; }
+
   .ct-row .k { flex: none; width: 36px; font-size: 13px; color: var(--muted); }
   .ct-row b { flex: 1; min-width: 0; font: 500 16px/1.3 var(--num); word-break: break-all; }
   .ct-row button { flex: none; }
-  .ct-row button.ghost { background: var(--card); }
   .ct-note { margin: 10px 0 0; padding: 10px 0 0 16px; border-top: 1px solid var(--line); font-size: 12px; line-height: 1.7; color: var(--muted); }
   .ct-note li + li { margin-top: 4px; }
   .ct-note b { color: var(--text-2); font-weight: 600; }
 
-  @media (min-width: 1000px) {
-    main.container, .topnav .container, footer.container { max-width: 1120px; }
-    .page-title { text-align: left; padding: 64px 0 36px; }
-    .page-title h1 { font-size: 52px; line-height: 1.12; margin-bottom: 14px; }
-    .page-title p { font-size: 17px; }
-    .layout { grid-template-columns: 320px minmax(0, 1fr); }
-    /* 左侧栏占满整列：「使用前请注意」下面紧跟「联系客服」，不再和右边的「线路排名」对齐，免得客服被挤到最下面 */
-    .rail { display: flex; flex-direction: column; grid-column: 1; grid-row: 1 / 3; border-right: 1px solid var(--line);
-            background: color-mix(in srgb, var(--soft) 60%, var(--card)); }
-    .note-card, .contact { padding: 28px; }
-    .note-card { order: 2; border-bottom: 0; background: none; }
-    .contact { order: 1; border-top: 0; border-bottom: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line)); }
-    .center { grid-column: 2; grid-row: 1; padding: 32px 40px 24px; }
-    .center .steps4 { margin-bottom: 28px; }
-    .layout > .rank { grid-column: 2; grid-row: 2; padding: 24px 40px 32px; }
-    /* 线路排名：6 个读数横排一行 */
-    .layout > .rank .rank-grid { grid-template-columns: repeat(6, 1fr); column-gap: 18px; }
-    .layout > .rank .rank-grid .p { font-size: 26px; }
-    /* 横排时「你的号码」放到进度条下面，不把这一格的数字挤低 */
-    .layout > .rank .rank-grid li { position: relative; }
-    .layout > .rank .rank-grid .you { position: absolute; left: 0; top: calc(100% + 5px); width: auto; white-space: nowrap; margin-left: 0; }
-    .layout > .rank .rank-desc { margin-top: 34px; }
-  }
-  .foot { margin: 64px 0 0; border-top: 1px solid var(--line); text-align: left; }
+  .rank { grid-column: 1 / -1; padding: 26px var(--inset); border-top: 1px solid var(--line); }
+  .foot { margin: 6px 0 0; }
 
+  .reading.phone button { background: var(--primary); color: white; border: none; padding: 9px 14px; }
+  .reading.phone button:hover:not(:disabled) { background: var(--primary-h); }
+  .rank-grid .p { font-size: 23px; }
+  .rank-grid .bar { margin-top: 6px; }
+  .rank-desc { margin-top: 12px; }
+  .layout:has(#v-phone:not([hidden])) { grid-template-columns: minmax(0, 1.65fr) minmax(360px, 1fr); }
+  .center:has(#v-phone:not([hidden])) { padding-block: 24px; }
+  .center:has(#v-phone:not([hidden])) .message-art { max-height: 84px; }
+  .center:has(#v-phone:not([hidden])) .page-title { margin-bottom: 20px; }
+  .center:has(#v-phone:not([hidden])) .steps4 { padding-bottom: 18px; margin-bottom: 20px; }
+  @media (min-width: 1600px) {
+    .topnav .container { height: 82px; }
+    .logo { font-size: 24px; }
+    .page-title p, .done-head { font-size: 18px; }
+    .rail h2, .note-card summary, .rank-head h2 { font-size: 19px; }
+    .ct-alert, .promo-text, .promo-link, .note-card li, .ct-row .k, .sms, .tip, .reset, .rank-grid .top { font-size: 16px; }
+    .ct-row { padding-block: 14px; }
+    .ct-row b { font-size: 19px; }
+    .ct-row button.sm, .used-phone button { font-size: 15px; padding: 8px 14px; }
+    .result { padding: 30px 34px 24px; }
+    .code-row { margin: 16px 0 20px; }
+    .copy-code { min-width: 172px; font-size: 18px; padding: 16px 20px; }
+    .used-phone { margin-top: 24px; }
+    .used-phone > div { padding: 16px 20px; }
+    .used-phone > div > span, .ct-note, .rank-desc, .rank-head span { font-size: 14px; }
+    .used-phone .ph b { font-size: 24px; }
+    .tip { margin-top: 22px; }
+    .steps4 b, .label { font-size: 18px; }
+    .steps4 span, .only-gpt { font-size: 15px; }
+    .rank { padding-block: 32px; }
+    .rank-grid .p { font-size: 27px; }
+    .rank-grid { column-gap: 38px; }
+  }
+  @media (max-width: 1120px) {
+    .rank-grid .you { position: absolute; clip-path: inset(50%); }
+    .rank-grid .on .top::after { content: "✓"; color: var(--accent); }
+  }
+  @media (max-width: 960px) {
+    .container { max-width: 760px; }
+    main.container { padding-top: 24px; }
+    .layout, .layout:has(#v-phone:not([hidden])) { grid-template-columns: minmax(0, 1fr); }
+    .rail { padding: 24px var(--inset); border: 0; border-top: 1px solid var(--line); }
+    .rank-grid { grid-template-columns: repeat(3, 1fr); }
+  }
   @media (max-width: 600px) {
-    .page-title { padding: 28px 0 22px; }
-    .page-title h1 { font-size: 30px; }
-    .page-title p { font-size: 15px; }
+    .topnav .container { height: 58px; gap: 6px; }
+    .logo { font-size: 17px; }
+    .brand-icon { width: 28px; height: 28px; }
+    main.container { padding-top: 16px; }
+    .layout { --inset: 16px; border-radius: 18px; }
+    .page-title { position: relative; margin-bottom: 20px; }
+    .page-title h1 { font-size: clamp(23px, 6.6vw, 28px); }
+    .page-title p { font-size: 14px; text-wrap: balance; }
+    .message-art { position: absolute; width: min(33%, 114px); top: -10px; right: -6px; }
+    .center, .received .center { padding-block: 24px 16px; }
+    .result { padding: 16px; }
+    .code-row { flex-direction: column; gap: 10px; margin-bottom: 14px; }
+    .code { font-size: clamp(36px, 11vw, 56px); }
+    .copy-code { width: 100%; padding: 12px; }
+    .sms { font-size: 13px; }
+    #cdk { padding-left: 10px; font-size: clamp(13px, 4vw, 17px); letter-spacing: 0; }
+    #paste { padding: 8px 4px; }
+    .only-gpt { font-size: 13px; }
+    .acts button { padding-inline: 6px; font-size: 13px; }
+    .steps4 { margin: 0 -8px 20px; padding-bottom: 18px; }
+    .steps4 .n { width: 28px; height: 28px; font-size: 15px; }
+    .s + .s::before { top: 13px; left: calc(-50% + 20px); right: calc(50% + 20px); }
+    .steps4 b { font-size: clamp(11px, 3.3vw, 13px); }
+    .steps4 span { display: none; }
+    .used-phone b { overflow-wrap: anywhere; }
+    .done-head { font-size: 15px; }
+    .tip { text-align: left; }
     .rank-grid { column-gap: 14px; }
     .rank-grid .p { font-size: 24px; }
-    .rank-grid .you { display: none; }
     .reading { padding: 14px 16px; }
     .used-phone > div { padding: 10px 12px; }
     .used-phone b { font-size: 15px; }
@@ -252,41 +314,73 @@
     .used-phone .dial { margin-right: 5px; }
     .used-phone button { margin-right: 10px; padding: 4px 10px; }
     .reading.phone { padding: 12px 14px; }
-    .reading.phone .dial { padding-right: 12px; margin-right: 12px; }
     .reading.phone .dial span { font-size: 20px; }
-    .reading.phone .v { font-size: 24px; }
-    .reading.code .v { font-size: 44px; }
-    .steps4 { gap: 6px; }
-    .steps4 .s { flex-direction: column; gap: 2px; padding-top: 8px; }
-    .steps4 .n { font-size: 16px; }
-    .steps4 b { font-size: 13px; }
-    .steps4 span { display: none; }
-    .foot { margin-top: 56px; }
+    .reading.phone .v { font-size: clamp(16px, 5.2vw, 24px); }
+    .reading.phone button { padding: 6px 8px; margin-left: 6px; }
+    .reading.phone .dial { padding-right: 8px; margin-right: 8px; }
+  }
+  @media (max-width: 359px) {
+    .reading.phone, .used-phone { display: grid; grid-template-columns: auto minmax(0, 1fr); }
+    .reading.phone .dial[hidden] + .num-box { grid-column: 1 / -1; }
+    .acts { grid-template-columns: 1fr; }
+    .reading.phone button, .used-phone button { grid-column: 1 / -1; margin: 6px 0 0; }
+    .used-phone button { margin: 0 10px 10px; }
   }
 </style>
 </head>
 <body>
-<div class="bg"></div>
+
 
 <header class="topnav" id="topnav">
   <div class="container">
     <a class="logo" href="https://gptsuchong.com/" target="_blank" rel="noopener noreferrer" aria-label="GPT 速充首页"><span class="brand-icon" aria-hidden="true"></span><span>GPT 速充</span></a>
     <!-- 注销放在右上角，远离换号等主操作，避免误点 -->
     <button class="ghost sm nav-void" id="b-void" hidden>注销 CDK（申请退款）</button>
+    <a class="home" href="https://gptsuchong.com/">返回首页 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
   </div>
 </header>
 
 <main class="container">
-  <section class="page-title rise">
-    <h1>手机号验证</h1>
-    <p>专用于 <b>ChatGPT</b> 手机号验证：输入 CDK 获取手机号，验证码会自动显示在本页</p>
+  <div class="rise">
+   <div class="layout">
+    <div class="center">
+      <section class="page-title">
+    <div>
+      <h1>手机号验证</h1>
+      <p>输入 CDK 获取手机号，在本页查收 ChatGPT 验证码。</p>
+    </div>
+    <svg class="message-art" viewBox="0 0 380 184" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="bubble" x2=".5" y2="1">
+          <stop stop-color="#aadbff"/><stop offset=".38" stop-color="#629eff"/><stop offset="1" stop-color="#2756ed"/>
+        </linearGradient>
+        <linearGradient id="seal" x2=".4" y2="1">
+          <stop stop-color="#8affe3"/><stop offset="1" stop-color="#09b497"/>
+        </linearGradient>
+        <filter id="shadow" x="-50%" y="-50%" width="200%" height="220%">
+          <feDropShadow dx="0" dy="9" stdDeviation="8" flood-color="#174bcc" flood-opacity=".2"/>
+        </filter>
+        <path id="message" d="M43 0H99Q142 0 142 43V61Q142 104 99 104H58L29 121Q22 124 24 115L28 102Q0 97 0 61V43Q0 0 43 0Z"/>
+        <path id="spark" d="M0-13Q1-1 11 0Q1 1 0 13Q-1 1-11 0Q-1-1 0-13"/>
+      </defs>
+      <ellipse cx="190" cy="100" rx="170" ry="36" transform="rotate(-14 190 100)" stroke="#90b6ff" stroke-width="1.6" stroke-dasharray="5 6"/>
+      <use href="#spark" transform="translate(83 67)" fill="#639cff"/>
+      <use href="#spark" transform="translate(292 35) scale(.7)" fill="#83b2ff"/>
+      <circle cx="317" cy="117" r="5" fill="#9cc3ff"/>
+      <circle cx="60" cy="145" r="4" fill="#548dff"/>
+      <g transform="translate(112 34) rotate(-9 71 52)" filter="url(#shadow)">
+        <use href="#message" y="6" fill="#214edf"/>
+        <use href="#message" fill="url(#bubble)" stroke="#97ccff" stroke-width="1.5"/>
+        <path d="M8 40Q10 6 45 6H91" stroke="white" stroke-opacity=".42" stroke-width="3" stroke-linecap="round"/>
+        <g fill="white"><circle cx="40" cy="52" r="9"/><circle cx="71" cy="52" r="9"/><circle cx="102" cy="52" r="9"/></g>
+      </g>
+      <g transform="translate(245 120) rotate(8)" filter="url(#shadow)">
+        <circle r="34" fill="url(#seal)" stroke="#edfffc" stroke-width="4"/>
+        <path d="m-14 0 10 10 18-21" stroke="white" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+    </svg>
   </section>
 
-  <div class="rise-2">
-   <div class="layout">
-
-    <div class="center">
-    <!-- 进度：用户走到哪一步，那一步及之前的变绿 -->
     <ol class="steps4" id="steps" aria-label="验证进度">
       <li class="s"><div class="n">1</div><div><b>输入 CDK</b><span>闲鱼发货的卡密</span></div></li>
       <li class="s"><div class="n">2</div><div><b>填写号码</b><span>在 ChatGPT 选好国家</span></div></li>
@@ -297,10 +391,13 @@
     <section class="panel">
       <!-- 1. 输入 CDK -->
       <form id="v-input">
-        <label class="label" for="cdk">CDK</label>
-        <input id="cdk" autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX" maxlength="40" required>
-        <p class="only-gpt"><span>号码<b>只能接收 ChatGPT（OpenAI）的验证码</b>，微信、Telegram、Google、抖音等其他平台都收不到，请勿用于其他用途。</span></p>
-        <button type="submit" class="primary block" id="b-redeem">获取手机号</button>
+        <label class="label" for="cdk">CDK 兑换码</label>
+        <div class="entry">
+          <input id="cdk" autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX" maxlength="40" required>
+          <button id="paste" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3M9 3h6v4H9zM9 12h6m-6 4h4"/></svg>粘贴</button>
+        </div>
+        <p class="only-gpt"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v5m0-9v.3"/></svg><span>此号码<b>仅支持 ChatGPT（OpenAI）</b>，无法接收其他平台的验证码。</span></p>
+        <button type="submit" class="primary block" id="b-redeem">获取手机号 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
       </form>
 
       <!-- 2. 号码已就绪，等待验证码 -->
@@ -317,19 +414,6 @@
         </div>
         <div class="meta"><span>还可换号 <b id="p-left"></b> 次</span><span>号码有效期 <b id="p-expire"></b></span></div>
         <p class="only-gpt"><span>这个号码只能在 <b>ChatGPT</b> 里使用，填到其他 App 收不到验证码。</span></p>
-        <ol class="todo">
-          <li><span>回到 ChatGPT，国家选择 <b id="p-country2"></b>，粘贴号码（不含区号）</span></li>
-          <li><span>发送方式选 <b>短信</b>（<b class="red">不要选 WhatsApp</b>），再点 <b>继续</b>
-            <span class="sms-pick">
-              <span class="sms-pick-note">切换国家后，「短信」按钮有时在右边、有时在左边，认准「短信」两个字。如果<b class="red">只有 WhatsApp 一个选项</b>，保持默认直接点继续；收不到验证码可以换号。</span>
-              <span class="sms-pics">
-                <figure><a href="__BASE__/img/sms-right.png" target="_blank" rel="noopener"><img src="__BASE__/img/sms-right.png" alt="短信按钮在右边的界面（点击查看大图）" loading="lazy"></a><figcaption>短信在右边 · 点图放大</figcaption></figure>
-                <figure><a href="__BASE__/img/sms-left.png" target="_blank" rel="noopener"><img src="__BASE__/img/sms-left.png" alt="短信按钮在左边的界面（点击查看大图）" loading="lazy"></a><figcaption>短信在左边 · 点图放大</figcaption></figure>
-              </span>
-            </span>
-          </span></li>
-          <li><span>停留在本页，验证码到达后会自动显示</span></li>
-        </ol>
         <p class="swap-tip" id="p-tip"></p>
         <div class="acts">
           <button class="ghost" id="b-swap">没收到码，换号</button>
@@ -339,32 +423,23 @@
 
       <!-- 3. 收到验证码 -->
       <div id="v-done" hidden>
-        <p class="done-head">
-          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="8.2" stroke="currentColor" stroke-width="1.6"/><path d="M6.2 10.3l2.6 2.6 5-5.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          验证码已收到
-        </p>
-        <div class="reading code"><span class="v" id="d-code"></span><button class="ghost sm" data-copy="d-code">复制</button></div>
+        <div class="result">
+        <h2 class="done-head">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="m7 12 3.5 3.5L17 9" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          ChatGPT 验证码
+        </h2>
+        <div class="code-row">
+          <div class="code" id="d-code" aria-live="polite"></div>
+          <button class="copy-code" data-copy="d-code">复制验证码</button>
+        </div>
         <p class="sms" id="d-text"></p>
+        </div>
         <div class="used-phone">
           <div><span>号码国家</span><b id="d-country"></b></div>
           <div class="ph"><span>使用的手机号</span><b><span class="dial" id="d-dial"></span><span id="d-phone"></span></b></div>
           <button class="ghost sm" data-copy="d-phone">复制号码</button>
         </div>
-        <div class="promo">
-          <div class="promo-home">
-            <div>
-              <p class="promo-title">ChatGPT Plus 充值</p>
-              <p class="promo-text">3分钟到账，质保30天</p>
-            </div>
-            <a class="btn promo-link" href="https://gptsuchong.com/" target="_blank" rel="noopener noreferrer">前往 GPT 速充</a>
-          </div>
-          <div class="promo-support" id="promo-support" hidden>
-            <p class="promo-text" id="promo-plus">加客服微信，ChatGPT Plus 首月充值仅需 <b id="promo-off"></b> 元</p>
-            <p class="promo-text">加客服微信咨询 <b class="hl">ChatGPT 永久过验方案</b></p>
-            <div class="promo-wx"><span>微信：<b id="promo-wx"></b></span><button type="button" class="sm" data-copy="promo-wx">复制微信号</button></div>
-          </div>
-        </div>
-        <p class="tip">此 CDK 已使用完毕。号码有效期内如果重新发送验证码，新的验证码也会显示在这里。</p>
+        <p class="tip">此 CDK 已使用。号码有效期内重新发送的验证码会自动显示在这里。</p>
       </div>
 
       <!-- 4. 号码失效，可重新取号 -->
@@ -381,38 +456,61 @@
 
     </section>
 
-    <p class="err formerr" id="err" hidden></p>
+    <p class="err formerr" id="err" role="alert" hidden></p>
     <div class="links">
       <button class="reset" id="b-reset" hidden>使用其他 CDK</button>
     </div>
     </div>
 
-    <!-- 左侧信息栏：使用须知 → 联系客服（窄屏时拆开，须知排在主卡片前，联系客服排在最后） -->
     <aside class="rail">
-      <div class="note-card">
-        <h2>使用前请注意</h2>
-        <ul>
-          <li><b>先打开梯子（VPN）</b>再操作，整个过程保持开启，否则 ChatGPT 可能发不出验证码。</li>
-          <li><b>Mac 用户</b>：用自带的 Safari 或必应（Bing）浏览器时，发送短信可能会被拦截，请换用谷歌浏览器（Chrome）。</li>
-        </ul>
-      </div>
-
+      <section class="guide" id="guide" hidden>
+        <h2><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-1-2V6a2 2 0 0 1 2-2ZM8 9h8m-8 4h5"/></svg>如何接收验证码</h2>
+        <ol class="todo">
+          <li><span>回到 ChatGPT，国家选择 <b id="p-country2"></b>，粘贴号码（不含区号）</span></li>
+          <li><span>发送方式选 <b>短信</b>（<b class="red">不要选 WhatsApp</b>），再点 <b>继续</b>
+            <span class="sms-pick">
+              <span class="sms-pick-note">「短信」可能在左侧或右侧。如果<b>只有 WhatsApp</b>，直接点「继续」，收不到验证码再换号。</span>
+              <span class="sms-pics">
+                <figure><a href="__BASE__/img/sms-right.png" target="_blank" rel="noopener"><img src="__BASE__/img/sms-right.png" alt="短信按钮在右边的界面（点击查看大图）" loading="lazy"></a><figcaption>短信在右边 · 点图放大</figcaption></figure>
+                <figure><a href="__BASE__/img/sms-left.png" target="_blank" rel="noopener"><img src="__BASE__/img/sms-left.png" alt="短信按钮在左边的界面（点击查看大图）" loading="lazy"></a><figcaption>短信在左边 · 点图放大</figcaption></figure>
+              </span>
+            </span>
+          </span></li>
+          <li><span>停留在本页，验证码到达后会自动显示</span></li>
+        </ol>
+      </section>
       <div class="contact" id="contact" hidden>
-        <h2>联系客服</h2>
-        <p class="ct-alert">如有<em>问题</em>，务必添加客服（<em>秒通过</em>），闲鱼管控较严（<em>不方便回复</em>）</p>
-        <div class="ct-row" id="ct-wx"><span class="k">微信</span><b id="ct-wx-v"></b><button class="sm" data-copy="ct-wx-v">复制微信号</button></div>
+        <h2><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14v-3a9 9 0 0 1 18 0v6a4 4 0 0 1-4 4h-4M3 12h4v6H5a2 2 0 0 1-2-2zm18 0h-4v6h3"/></svg>联系客服</h2>
+        <p class="ct-alert">闲鱼回复受限，遇到问题请直接添加客服。</p>
+        <div class="ct-row" id="ct-wx"><span class="k">微信</span><b id="ct-wx-v"></b><button class="sm" data-copy="ct-wx-v">复制</button></div>
         <div class="ct-row" id="ct-qq"><span class="k">QQ</span><b id="ct-qq-v"></b><button class="ghost sm" data-copy="ct-qq-v">复制</button></div>
         <ul class="ct-note" id="ct-note" hidden>
-          <li>闲鱼风控严格，遇到问题请直接加上面的微信或 QQ 联系客服</li>
           <li>联系时请发送你的 CDK，方便快速处理</li>
           <li>申请退款需要先注销 CDK；<b>已获取到验证码的不能退款</b></li>
         </ul>
       </div>
+      <details class="note-card" id="notes" open>
+        <summary><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6m-5 4h4M9 15c0-3-4-3-4-7a7 7 0 0 1 14 0c0 4-4 4-4 7Z"/></svg>使用前请注意</summary>
+        <ul>
+          <li>请先开启 <b>VPN</b> 并全程保持连接，否则 ChatGPT 可能无法发送验证码。</li>
+          <li><b>Mac 用户</b>建议使用 Chrome 浏览器，Safari 或必应（Bing）可能会拦截短信请求。</li>
+        </ul>
+      </details>
+
+      <section class="promo" id="promo" hidden>
+        <h2><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 10-12h-8z"/></svg>ChatGPT Plus 充值</h2>
+        <p class="promo-text">3 分钟到账，质保 30 天</p>
+        <div id="promo-support" hidden>
+          <p class="promo-text" id="promo-plus">加客服微信，首月充值仅需 <b id="promo-off"></b> 元</p>
+          <p class="promo-text">添加客服微信，咨询 ChatGPT 永久过验方案。</p>
+        </div>
+        <a class="promo-link" href="https://gptsuchong.com/" target="_blank" rel="noopener noreferrer">前往 GPT 速充<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+      </section>
     </aside>
 
-    <!-- 线路排名：宽屏在右侧主卡片下方横排一行，窄屏排在主卡片后 -->
+
     <div class="rank" id="rates" hidden>
-      <div class="rank-head"><h2>线路排名</h2><span id="rates-time"></span></div>
+      <div class="rank-head"><h2><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20v-5m7 5V9m7 11V4"/></svg>线路排名</h2><span id="rates-time"></span></div>
       <ol class="rank-grid" id="rate-list"></ol>
       <p class="rank-desc" id="rate-desc"></p>
     </div>
@@ -441,10 +539,23 @@ const $ = (id) => document.getElementById(id);
 const views = ['v-input', 'v-phone', 'v-done', 'v-renew', 'v-stop'];
 let state = null, cdk = null, es = null, skew = 0, busy = false, current = null;
 
+const main = document.querySelector('main');
+const title = main.querySelector('h1');
+const subtitle = main.querySelector('.page-title p');
+const defaultTitle = title.textContent, defaultSubtitle = subtitle.textContent;
+
 function show(view) {
   if (view !== current) {
     views.forEach((v) => ($(v).hidden = v !== view));
     $(view).classList.remove('fade-in'); void $(view).offsetWidth; $(view).classList.add('fade-in');
+    const received = view === 'v-done';
+    main.classList.toggle('received', received);
+    title.textContent = received ? '验证码已收到' : defaultTitle;
+    subtitle.textContent = received ? '复制下方验证码，返回 ChatGPT 完成手机号验证。' : defaultSubtitle;
+    $('guide').hidden = view !== 'v-phone';
+    $('notes').hidden = received;
+    $('promo').hidden = !received;
+    $('notes').open = view !== 'v-phone';
     current = view;
   }
   $('b-reset').hidden = view === 'v-input';
@@ -503,7 +614,19 @@ function render(s) {
     return show('v-stop');
   }
   if (s.status === 'used' && o && o.code) {
-    $('d-code').textContent = o.code;
+    const code = String(o.code);
+    const output = $('d-code');
+    if (output.textContent !== code) {
+      if (/^\d{6}$/.test(code)) {
+        output.replaceChildren(...Array.from(code, digit => {
+          const cell = document.createElement('span');
+          cell.textContent = digit;
+          return cell;
+        }));
+      } else {
+        output.textContent = code;
+      }
+    }
     $('d-text').textContent = o.smsText || '';
     $('d-country').textContent = o.countryName || '—';
     $('d-dial').textContent = o.dialCode || '';
@@ -574,6 +697,18 @@ function listen() {
 // 开始输入新的 CDK 时清掉旧的报错
 $('cdk').addEventListener('input', () => error(''));
 
+$('paste').onclick = async () => {
+  const field = $('cdk');
+  field.focus();
+  try {
+    const value = (await navigator.clipboard.readText()).trim();
+    if (!value || value.length > field.maxLength) return error('请检查剪贴板中的 CDK，或手动输入。');
+    field.value = value;
+    error('');
+  } catch {
+    error('无法读取剪贴板，请在输入框中手动粘贴 CDK。');
+  }
+};
 $('v-input').addEventListener('submit', (e) => {
   e.preventDefault();
   const v = $('cdk').value.trim();
@@ -650,7 +785,6 @@ document.querySelectorAll('[data-copy]').forEach((btn) => {
   $('contact').hidden = !sp.wechat && !sp.qq;
   // Plus 充值推荐只出现在「验证码已收到」页面里
   $('promo-off').textContent = sp.promo || '';
-  $('promo-wx').textContent = sp.wechat || '';
   $('promo-plus').hidden = !sp.promo;
   $('promo-support').hidden = !sp.wechat;
 })();
