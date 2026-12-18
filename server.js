@@ -24,7 +24,7 @@ for (const name of ['sms', 'admin']) {
     // 客服联系方式直接写进页面（转义 <，防止配置内容破坏 script 标签）
     .replaceAll(
       '__SUPPORT_JSON__',
-      JSON.stringify({ wechat: config.supportWechat, qr: !!wechatQr, qq: config.supportQq, promo: config.promoPlusPrice }).replace(/</g, '\\u003c')
+      JSON.stringify({ preview: !!config.preview, wechat: config.supportWechat, qr: !!wechatQr, qq: config.supportQq, promo: config.promoPlusPrice }).replace(/</g, '\\u003c')
     );
 }
 const assets = {
@@ -262,12 +262,20 @@ async function handle(req, res) {
   // 页面和静态文件也响应 HEAD（Node 会自动不发正文），和个人工作台一致；原来 HEAD 返回 404
   const isGet = req.method === 'GET' || req.method === 'HEAD';
   if (isGet && (route === '/' || route === '')) return sendHtml(res, pages.sms);
+  if (config.preview && config.fivesim.mock && req.method === 'POST' && route === '/api/mock/start') {
+    const [code] = service.createCdks(1, 'preview');
+    return sendJson(res, 200, await service.redeem(code));
+  }
   if (isGet && route === '/admin') return sendHtml(res, pages.admin);
   if (isGet && assets[route]) {
     res.writeHead(200, { 'Content-Type': assets[route].type, 'Cache-Control': 'public, max-age=3600' });
     return res.end(assets[route].body);
   }
 
+  if (config.fivesim.mock && req.method === 'POST' && route === '/api/mock/sms') {
+    const { cdk, orderId } = await readJson(req);
+    return withCdk(req, res, () => service.deliverMockSms(cdk, orderId));
+  }
   if (req.method === 'POST' && route === '/api/redeem') {
     const { cdk } = await readJson(req);
     return withCdk(req, res, () => service.redeem(cdk));

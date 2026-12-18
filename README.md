@@ -36,6 +36,12 @@
 
 在 `.env` 设置 `SUPPORT_WECHAT`，可选填 `PROMO_PLUS_PRICE`（首月价格，单位为元）。把真实客服二维码 PNG 放在数据库同目录的 `wechat.png`（默认 `data/wechat.png`）并重启服务。此图片会公开显示，请只放客服二维码。使用 Docker Compose 时可执行 `docker compose cp ./wechat.png gpt-verify:/app/data/wechat.png`，再执行 `docker compose restart gpt-verify`。修改环境变量后需要重新创建容器。
 
+## 立即测试接码页面
+
+运行 `npm run preview`，打开 [模拟等待页](http://127.0.0.1:37642/sms)，点击号码下方的「立即收码」，或打开 [成功页](http://127.0.0.1:37642/sms?done=1) 直接查看结果。刷新或点「重新测试」会自动换一个测试 CDK。仅监听本机，使用模拟线路和内存数据库，退出进程后测试数据清空。重复启动会显示已有预览地址。如果端口被其他程序占用，会自动分配空闲端口，请使用终端打印的地址。也可通过 `PREVIEW_PORT` 指定首选端口。
+
+普通服务开启 `FIVESIM_MOCK=1` 后，当前进程新取的模拟号码也可以点「立即收码」。这会把对应 CDK 标记为已使用。真实模式不提供此操作。
+
 ## 本地试跑（模拟 5SIM，不花钱）
 
 ```bash

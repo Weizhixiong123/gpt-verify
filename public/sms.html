@@ -64,6 +64,8 @@
   .reading button { flex: none; }
 
   .meta { display: flex; justify-content: space-between; gap: 12px; margin-top: 12px; font-size: 13px; color: var(--muted); }
+  #mock-tools { align-items: center; padding: 8px 12px; border: 1px dashed var(--line); border-radius: 10px; }
+  #mock-tools button { flex: none; min-height: 36px; }
   .meta b { color: var(--text); font-weight: 600; font-family: var(--num); font-size: 15px; }
 
   .todo { list-style: none; counter-reset: s; margin: 0; padding: 0; }
@@ -490,6 +492,10 @@
           <span class="num-box"><small>号码</small><span class="v" id="p-phone"></span></span>
           <button class="ghost sm" data-copy="p-phone">复制号码</button>
         </div>
+        <div class="meta" id="mock-tools" hidden>
+          <span>模拟测试 · 无需等待短信</span>
+          <button type="button" class="sm" id="b-mock">立即收码</button>
+        </div>
         <div class="meta"><span>还可换号 <b id="p-left"></b> 次</span><span>号码有效期 <b id="p-expire"></b></span></div>
         <p class="only-gpt"><span>这个号码只能在 <b>ChatGPT</b> 里使用，填到其他 App 收不到验证码。</span></p>
         <p class="swap-tip" id="p-tip"></p>
@@ -745,6 +751,7 @@ function render(s) {
     $('p-country2').textContent = (o.countryName || '号码对应国家') + (o.dialCode ? `（${o.dialCode}）` : '');
     $('p-left').textContent = Math.max(0, s.numbersLeft);
     $('p-replaced').hidden = !s.replaced;
+    $('mock-tools').hidden = !s.mockOrderId;
     show('v-phone');
     return tick();
   }
@@ -817,6 +824,7 @@ $('v-input').addEventListener('submit', (e) => {
   const v = $('cdk').value.trim();
   if (v) act($('b-redeem'), () => post('/api/redeem', { cdk: v }));
 });
+$('b-mock').onclick = () => act($('b-mock'), () => post('/api/mock/sms', { cdk, orderId: state.mockOrderId }));
 $('b-swap').onclick = () => act($('b-swap'), () => post('/api/swap', { cdk, reason: 'nocode' }));
 $('b-reject').onclick = async () => {
   const o = state && state.order;
@@ -1007,8 +1015,19 @@ addEventListener('scroll', () => nav.classList.toggle('scrolled', scrollY > 8), 
 
 // 链接带 ?cdk= 或之前用过，自动恢复
 show('v-input');
-const initial = new URLSearchParams(location.search).get('cdk') || stored();
-if (initial) { $('cdk').value = initial; $('v-input').requestSubmit(); }
+if (support.preview) {
+  document.title = '模拟测试 · ' + document.title;
+  $('b-reset').textContent = '重新测试';
+  $('b-reset').onclick = () => location.reload();
+  act($('b-redeem'), async () => {
+    const test = await post('/api/mock/start', {});
+    if (new URLSearchParams(location.search).get('done') !== '1') return test;
+    return post('/api/mock/sms', { cdk: test.cdk, orderId: test.mockOrderId });
+  });
+} else {
+  const initial = new URLSearchParams(location.search).get('cdk') || stored();
+  if (initial) { $('cdk').value = initial; $('v-input').requestSubmit(); }
+}
 </script>
 </body>
 </html>
