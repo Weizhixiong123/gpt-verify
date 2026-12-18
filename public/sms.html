@@ -118,40 +118,85 @@
   .promo-link { margin-top: 16px; display: inline-flex; align-items: center; gap: 6px; color: var(--accent); font-size: 14px; font-weight: 600; text-decoration: none; }
   .promo-link:hover { text-decoration: underline; }
   .promo-link .icon { width: 16px; }
-  .wx { display: flex; align-items: center; gap: 18px; text-align: left; }
-  .wx-body { flex: 1; min-width: 0; container-type: inline-size; }
-  .wx-row, .wx-action, .wx-heading { display: flex; align-items: center; gap: 14px; }
-  .wx-row { justify-content: space-between; }
-  .wx-heading { flex-wrap: wrap; gap: 2px 12px; }
-  .wx-heading strong { font: 700 18px/1.4 var(--display); }
-  .wx-price { color: var(--accent); font-size: 13px; white-space: nowrap; }
-  .wx-price b { font: 700 21px/1.2 var(--num); }
-  .wx p { margin: 5px 0 0; color: var(--text-2); font-size: 14px; line-height: 1.5; }
-  .wx-action { justify-content: space-between; gap: 12px; }
-  .wx-id { overflow-wrap: anywhere; font: 600 16px/1.4 var(--num); user-select: all; }
-  .wx button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: none; padding: 10px 15px; min-height: 42px; background: #078452; color: white; border-radius: 10px; font-size: 14px; }
-  .wx button:hover { background: #05643d; }
-  .wx small { display: block; margin-top: 10px; color: var(--text-2); line-height: 1.6; }
-  .wx small:empty { display: none; }
-  .wx figure { flex: none; margin: 0; text-align: center; color: var(--text-2); font-size: 12px; }
-  .wx img { display: block; width: 112px; padding: 5px; background: white; border-radius: 10px; margin: 0 auto 4px; }
-  .center .wx { margin-top: 16px; padding: 20px 24px; border: 1px solid var(--line); border-radius: 14px; }
-  .rail .wx { flex-wrap: wrap; }
-  .rail .wx-body { flex-basis: 195px; }
-  .rail .wx-heading { display: none; }
-  @container (max-width: 540px) {
-    .wx-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
-    .wx-action { padding-top: 12px; border-top: 1px solid var(--line); }
-    .wx button { padding-inline: 12px; min-height: 44px; }
+  /* 微信客服名片：用微信自己的绿色，和页面的蓝色操作区分开，一眼认出是「加微信」
+     结构：左边文字 + 微信号/按钮，右边二维码；窄的时候二维码在右上，按钮占满一行 */
+  .wx {
+    --wx: #07a35a; --wx-deep: #067a44; --wx-ink: #05512e;
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "text qr" "action qr" "hint hint";
+    column-gap: 20px; text-align: left; padding: 20px 22px; border-radius: 16px;
+    border: 1px solid color-mix(in srgb, var(--wx) 26%, var(--line));
+    background: linear-gradient(135deg, color-mix(in srgb, var(--wx) 9%, var(--card)), color-mix(in srgb, var(--wx) 3%, var(--card)) 60%);
   }
-  @container (max-width: 235px) {
-    .wx-action { flex-wrap: wrap; gap: 8px; }
-    .wx button { flex-grow: 1; }
+  .wx-text { grid-area: text; min-width: 0; }
+  .wx-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; }
+  .wx-heading strong { font: 700 18px/1.4 var(--display); color: var(--text); }
+  .wx-logo { width: 26px; height: 26px; padding: 5px; border-radius: 8px; background: var(--wx); color: white; flex: none; }
+  .wx-price { padding: 2px 10px; border-radius: 99px; background: color-mix(in srgb, var(--wx) 14%, transparent); color: var(--wx-ink); font-size: 13px; white-space: nowrap; }
+  .wx-price b { font: 700 17px/1.3 var(--num); }
+  .wx p { margin: 6px 0 0; color: var(--text-2); font-size: 14px; line-height: 1.6; }
+  .wx p:empty { display: none; }
+  .wx-perks { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--text); }
+  .wx-perks:empty { display: none; }
+  .wx-perks li { display: flex; align-items: center; gap: 6px; }
+  .wx-perks li::before { content: ''; width: 9px; height: 5px; border: solid var(--wx); border-width: 0 0 2px 2px; transform: translateY(-2px) rotate(-45deg); flex: none; }
+  .wx-action { grid-area: action; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; padding: 8px 8px 8px 16px; border-radius: 12px; background: var(--card); border: 1px solid color-mix(in srgb, var(--wx) 18%, var(--line)); }
+  .wx-id-box { min-width: 0; }
+  .wx-id-box small { display: block; font-size: 12px; color: var(--muted); line-height: 1.3; }
+  .wx-id { display: block; overflow-wrap: anywhere; font: 600 19px/1.35 var(--num); letter-spacing: .01em; user-select: all; }
+  .wx-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; flex: none; padding: 11px 18px; min-height: 44px; background: var(--wx-deep); color: white; border-radius: 10px; font-size: 15px; font-weight: 600; }
+  .wx-btn:hover { background: var(--wx-ink); }
+  .wx-hint { grid-area: hint; display: block; margin-top: 10px; color: var(--wx-ink); font-size: 13px; line-height: 1.6; }
+  .wx-hint:empty { display: none; }
+  .wx figure { grid-area: qr; align-self: center; margin: 0; text-align: center; color: var(--text-2); font-size: 12px; }
+  .wx img { display: block; width: 124px; padding: 6px; background: white; border-radius: 12px; margin: 0 auto 6px; border: 1px solid color-mix(in srgb, var(--wx) 20%, var(--line)); }
+  .center .wx { margin-top: 18px; }
+  #wx-home .wx { margin-bottom: 10px; }
+  /* 收到验证码后：名片紧跟在验证码下面，是这一屏第二重要的东西 */
+  .received .center .wx { padding: 22px 26px; }
+  .received .wx-heading strong { font-size: 20px; }
+  /* 右栏窄：二维码放到文字右上，操作条占满一行 */
+  .rail .wx { padding: 18px; column-gap: 14px; grid-template-areas: "text qr" "action action" "hint hint"; }
+  .rail .wx figure { align-self: start; }
+  .rail .wx img { width: 96px; }
+  .rail .wx-action { flex-direction: column; align-items: stretch; padding: 12px; }
+  .rail .wx-btn { width: 100%; }
+  .rail .wx-perks { flex-direction: column; }
+  @media (prefers-color-scheme: dark) {
+    .wx { --wx-ink: #7fe0b0; }
+    .wx-btn:hover { background: #058a4b; }
   }
   @media (max-width: 760px) {
+    /* 手机屏幕上的二维码没法自己扫；只有在微信里打开时才显示（可以长按识别） */
     .wx figure { display: none; }
-    .center .wx { padding: 16px; }
+    .in-wechat .wx figure:not([hidden]) { display: block; }
+    .wx, .rail .wx, .received .center .wx { padding: 16px; grid-template-areas: "text qr" "action action" "hint hint"; }
+    .wx-action { flex-direction: column; align-items: stretch; padding: 12px; }
+    .wx-btn { width: 100%; min-height: 48px; font-size: 16px; }
+    .wx-perks { flex-direction: column; }
+    .wx-heading .wx-logo { display: none; }
+    /* 微信里打开：二维码单独一行、放大，方便长按识别 */
+    .in-wechat .wx, .in-wechat .rail .wx, .in-wechat .received .center .wx { grid-template-areas: "text" "qr" "action" "hint"; grid-template-columns: minmax(0, 1fr); }
+    .in-wechat .wx figure { margin-top: 14px; }
+    .in-wechat .wx img { width: 168px; }
   }
+
+  /* 手机底部常驻的微信条 */
+  .wx-dock {
+    position: fixed; z-index: 30; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom));
+    display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 10px; border-radius: 16px;
+    background: color-mix(in srgb, var(--card) 92%, transparent); backdrop-filter: saturate(180%) blur(14px);
+    border: 1px solid color-mix(in srgb, #07a35a 30%, var(--line)); box-shadow: 0 10px 30px rgba(10, 40, 25, .16);
+    animation: dock-in .32s var(--ease-out);
+  }
+  @keyframes dock-in { from { opacity: 0; transform: translateY(16px); } }
+  .wx-dock .wx-logo { width: 34px; height: 34px; padding: 7px; border-radius: 10px; background: #07a35a; color: white; }
+  .wx-dock-text { flex: 1; min-width: 0; line-height: 1.25; }
+  .wx-dock-text small { display: block; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .wx-dock-text b { display: block; font: 600 16px/1.3 var(--num); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .wx-dock .wx-btn { width: auto; flex: none; padding: 10px 14px; min-height: 44px; font-size: 14px; background: #067a44; }
+  body.has-dock footer { padding-bottom: 76px; }
+  @media (min-width: 761px) { .wx-dock { display: none !important; } }
+  @media (prefers-reduced-motion: reduce) { .wx-dock { animation: none; } }
 
   /* 仅限 ChatGPT 的提示：很多买家没注意到，放在输入框下和号码下各提醒一次 */
   .only-gpt { display: flex; gap: 8px; align-items: flex-start; margin: 14px 0 0; font-size: 14px; color: var(--text-2); }
@@ -229,11 +274,10 @@
   .center { padding: var(--inset); min-width: 0; }
   .received .center { padding-bottom: 26px; }
   .rail {
-    display: flex; flex-direction: column; justify-content: center; min-width: 0;
+    display: flex; flex-direction: column; min-width: 0;
     padding: 32px clamp(24px, 2.4vw, 44px); border-left: 1px solid var(--line);
     background: color-mix(in srgb, var(--soft) 45%, var(--card));
   }
-  .rail:has(.guide:not([hidden])) { justify-content: flex-start; }
   .rail > :not([hidden]) ~ :not([hidden]) { border-top: 1px solid var(--line); margin-top: 24px; padding-top: 24px; }
   .nav-void:hover:not(:disabled) { color: var(--danger); border-color: currentColor; }
 
@@ -362,7 +406,12 @@
 </style>
 </head>
 <body>
-
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="wx-glyph" viewBox="0 0 24 24">
+    <path d="M9.5 3C4.8 3 1 6.1 1 10c0 2.1 1.1 4 3.1 5.3L3.4 18l3-1.5 1.8.4C7.1 12 11.5 8 16.5 8h1.2C16.6 5 13.4 3 9.5 3ZM6.4 9a1.1 1.1 0 1 1 0-2.2 1.1 1.1 0 0 1 0 2.2Zm6-1a1.1 1.1 0 1 1 0-2.2 1.1 1.1 0 0 1 0 2.2Z" fill-rule="evenodd"/>
+    <path d="M16.3 9.3c-3.8 0-6.9 2.5-6.9 5.7s3.1 5.7 6.9 5.7l2.5-.4 2.5 1.3-.6-2.3c1.5-1 2.5-2.5 2.5-4.3 0-3.2-3.1-5.7-6.9-5.7Zm-2.5 5a1 1 0 1 1 0-2 1 1 0 0 1 0 2Zm5 0a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z" fill-rule="evenodd"/>
+  </symbol>
+</svg>
 
 <header class="topnav" id="topnav">
   <div class="container">
@@ -517,29 +566,25 @@
       <div class="contact" id="contact" hidden>
         <h2><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14v-3a9 9 0 0 1 18 0v6a4 4 0 0 1-4 4h-4M3 12h4v6H5a2 2 0 0 1-2-2zm18 0h-4v6h3"/></svg>联系客服</h2>
         <div id="wx-home">
+          <!-- 微信客服名片：主栏 / 右栏 / 出错提示处共用一张，按页面状态移动位置、换文案 -->
           <section class="wx" id="ct-wx" hidden>
-            <div class="wx-body">
-              <div class="wx-row">
-                <div>
-                  <div class="wx-heading">
-                    <strong id="wx-title"></strong>
-                    <span class="wx-price" id="wx-price" hidden>首月 <b id="wx-amount"></b></span>
-                  </div>
-                  <p id="wx-desc"></p>
-                </div>
-                <div class="wx-action">
-                  <b class="wx-id" id="ct-wx-v"></b>
-                  <button type="button" data-copy="ct-wx-v">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                      <path d="M9.5 3C4.8 3 1 6.1 1 10c0 2.1 1.1 4 3.1 5.3L3.4 18l3-1.5 1.8.4C7.1 12 11.5 8 16.5 8h1.2C16.6 5 13.4 3 9.5 3ZM6.4 9a1.1 1.1 0 1 1 0-2.2 1.1 1.1 0 0 1 0 2.2Zm6-1a1.1 1.1 0 1 1 0-2.2 1.1 1.1 0 0 1 0 2.2Z" fill-rule="evenodd"/>
-                      <path d="M16.3 9.3c-3.8 0-6.9 2.5-6.9 5.7s3.1 5.7 6.9 5.7l2.5-.4 2.5 1.3-.6-2.3c1.5-1 2.5-2.5 2.5-4.3 0-3.2-3.1-5.7-6.9-5.7Zm-2.5 5a1 1 0 1 1 0-2 1 1 0 0 1 0 2Zm5 0a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z" fill-rule="evenodd"/>
-                    </svg><span>复制微信号</span>
-                  </button>
-                </div>
+            <div class="wx-text">
+              <div class="wx-heading">
+                <svg class="wx-logo" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use href="#wx-glyph"/></svg>
+                <strong id="wx-title"></strong>
+                <span class="wx-price" id="wx-price" hidden>首月 <b id="wx-amount"></b></span>
               </div>
-              <small role="status" id="wx-hint"></small>
+              <p id="wx-desc"></p>
+              <ul class="wx-perks" id="wx-perks"></ul>
             </div>
-            <figure hidden id="wx-qr"><img id="wx-img" alt="客服微信二维码"><figcaption>微信扫一扫</figcaption></figure>
+            <div class="wx-action">
+              <span class="wx-id-box"><small>微信号</small><b class="wx-id" id="ct-wx-v"></b></span>
+              <button type="button" class="wx-btn" data-copy="ct-wx-v">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use href="#wx-glyph"/></svg><span>复制微信号</span>
+              </button>
+            </div>
+            <small class="wx-hint" role="status" id="wx-hint"></small>
+            <figure hidden id="wx-qr"><img id="wx-img" alt="客服微信二维码"><figcaption id="wx-qr-cap">微信扫一扫</figcaption></figure>
           </section>
         </div>
         <div class="ct-row" id="ct-qq"><span class="k">QQ</span><b id="ct-qq-v"></b><button class="ghost sm" data-copy="ct-qq-v">复制</button></div>
@@ -587,6 +632,13 @@
 </dialog>
 
 <footer class="container"><p class="foot">本站为第三方服务，与 OpenAI 无关</p></footer>
+
+<!-- 手机上常驻底部的微信条：名片不在屏幕内时出现，一步复制微信号并打开微信 -->
+<div class="wx-dock" id="wx-dock" hidden>
+  <svg class="wx-logo" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use href="#wx-glyph"/></svg>
+  <span class="wx-dock-text"><small id="dock-label">微信客服</small><b id="dock-id"></b></span>
+  <button type="button" class="wx-btn" id="dock-btn">复制并打开微信</button>
+</div>
 
 <script>
 const BASE = '__BASE__';
@@ -730,6 +782,8 @@ function tick() {
   // 提示和按钮一致：满 SWAP_COOLDOWN_SEC（默认 2 分钟）才能点「没收到码，换号」
   const mins = Math.max(1, Math.round((o.swapAt - o.createdAt) / 60000));
   $('p-tip').classList.toggle('due', wait <= 0 && !noMore);
+  // 等满换号时间还没收到码：把微信名片挪到主栏；换号后也留在那里，已经遇到过问题的买家更需要客服
+  if ((wait <= 0 || noMore) && !swapDue) { swapDue = true; positionWechat(current); }
   // 两个按钮都是换一个新号码，区别在什么时候用：一直收不到码 → 等满冷却时间再换；ChatGPT 说号码不能用 → 立即换
   const html = noMore ? `验证码一般 <b>1 分钟内</b>到达。换号次数已用完，如果一直收不到，${escHtml(state.support)}。`
     : wait > 0 ? `验证码一般 <b>1 分钟内</b>到达。一直收不到，<b>${mins} 分钟后</b>可点<b>「没收到码，换号」</b>；ChatGPT 提示号码无法使用，直接点<b class="red">「号码被拒，换号」</b>。`
@@ -818,7 +872,7 @@ function confirmDialog({ title, text, ok = '确定', cancel = '取消', danger =
 $('b-new').onclick = () => act($('b-new'), () => post('/api/number', { cdk }));
 $('b-reset').onclick = () => {
   if (es) es.close();
-  es = null; cdk = null; state = null; store(null); error('');
+  es = null; cdk = null; state = null; store(null); swapDue = false; error('');
   $('cdk').value = ''; show('v-input');
   history.replaceState(null, '', location.pathname);
 };
@@ -833,21 +887,71 @@ if (support.qr) {
   img.src = BASE + '/img/wechat.png';
 }
 
+// 在微信里打开本页：二维码可以长按识别；其他手机浏览器：复制后直接跳到微信
+const inWechat = /MicroMessenger/i.test(navigator.userAgent);
+const isMobile = /Android|iPhone|iPad|iPod|HarmonyOS|Mobile/i.test(navigator.userAgent);
+const canOpenWechat = isMobile && !inWechat;
+document.documentElement.classList.toggle('in-wechat', inWechat);
+if (inWechat) $('wx-qr-cap').textContent = '长按识别二维码';
+if (canOpenWechat) document.querySelector('#ct-wx .wx-btn span').textContent = '复制并打开微信';
+let swapDue = false, wxKey = '';
+
+// 名片放哪里、说什么，跟着买家当下最可能需要客服的理由走
 function positionWechat(view, failed = false) {
   const done = view === 'v-done';
-  const help = failed || view === 'v-stop' || view === 'v-renew';
+  // 等满换号时间还没收到码，也算「需要帮忙」：名片从右栏挪到主栏操作按钮下面
+  const help = failed || view === 'v-stop' || view === 'v-renew' || (view === 'v-phone' && swapDue);
+  const key = `${view}|${help}`;
+  if (key === wxKey) return;
+  wxKey = key;
   const slot = $(done ? 'wx-done' : help ? 'wx-help' : 'wx-home');
   const card = $('ct-wx');
   if (card.parentNode !== slot) slot.append(card);
   $('wx-hint').textContent = '';
-  $('wx-title').textContent = done ? 'ChatGPT Plus' : '联系微信客服';
-  $('wx-price').hidden = !done || !support.promo;
+  const promo = done && support.promo;
+  $('wx-title').textContent = done ? '加微信，充值 ChatGPT Plus' : help ? '加微信，客服帮你处理' : '加客服微信';
+  $('wx-price').hidden = !promo;
   $('wx-amount').textContent = '¥' + support.promo;
-  $('wx-desc').textContent = done ? '加微信咨询充值与售后'
-    : help ? '添加微信，说明遇到的问题，方便客服帮你排查。'
-    : view === 'v-phone' ? '一直收不到短信？可以添加微信咨询。' : '遇到问题？通过微信联系客服。';
+  $('wx-desc').textContent = done ? '验证完成后，充值和售后都可以在微信里直接问。'
+    : help ? '发送你的 CDK 和遇到的问题，客服帮你看是号码还是设置的原因。'
+    : view === 'v-phone' ? '收不到短信或号码被拒，可以先加上，遇到问题直接发消息。' : '';
+  const perks = done ? ['ChatGPT Plus 代充', '充值后的售后问题', '验证码相关问题']
+    : ['收不到码、号码被拒', '换号次数用完', '注销 CDK、申请退款'];
+  $('wx-perks').replaceChildren(...perks.map((t) => Object.assign(document.createElement('li'), { textContent: t })));
+  $('dock-label').textContent = done ? '加微信充值 ChatGPT Plus' : help ? '遇到问题？加客服微信' : '客服微信';
   $('contact').hidden = !support.qq && (!support.wechat || (slot !== $('wx-home') && view === 'v-input'));
+  updateDock();
 }
+
+// 底部微信条：只在手机上、名片不在屏幕里时出现，避免同一屏出现两个微信号
+let cardVisible = false;
+function updateDock() {
+  const show = !!support.wechat && !cardVisible;
+  $('wx-dock').hidden = !show;
+  document.body.classList.toggle('has-dock', show);
+}
+if (support.wechat) {
+  $('dock-id').textContent = support.wechat;
+  if (inWechat) $('dock-btn').textContent = '查看二维码';
+  new IntersectionObserver(([e]) => { cardVisible = e.isIntersecting; updateDock(); }, { threshold: .35 }).observe($('ct-wx'));
+  $('dock-btn').onclick = async () => {
+    if (inWechat) return $('ct-wx').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const copied = await copyValue($('ct-wx-v'));
+    $('dock-btn').textContent = copied ? '已复制' : '请手动复制';
+    setTimeout(() => ($('dock-btn').textContent = canOpenWechat ? '复制并打开微信' : '复制微信号'), 1800);
+    if (!copied) return $('ct-wx').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    $('wx-hint').textContent = wxHintText();
+    if (canOpenWechat) openWechat();
+  };
+  if (!canOpenWechat && !inWechat) $('dock-btn').textContent = '复制微信号';
+}
+function wxHintText() {
+  return canOpenWechat
+    ? '微信号已复制。正在打开微信，点右上角「+」→「添加朋友」，粘贴搜索即可。没有跳转请手动打开微信。'
+    : '微信号已复制。打开微信，点右上角「+」→「添加朋友」，粘贴微信号搜索。';
+}
+// weixin:// 只能打开微信首页，不能直接跳到加好友；先复制好微信号，买家打开后粘贴即可
+function openWechat() { setTimeout(() => { location.href = 'weixin://'; }, 350); }
 
 async function copyValue(el) {
   try {
@@ -874,9 +978,8 @@ document.querySelectorAll('[data-copy]').forEach((btn) => {
   btn.onclick = async () => {
     const copied = await copyValue($(btn.dataset.copy));
     if (btn.dataset.copy === 'ct-wx-v') {
-      $('wx-hint').textContent = copied
-        ? '已复制。打开微信，点右上角「+」→「添加朋友」，粘贴微信号搜索。'
-        : '复制失败，请手动复制上方微信号。';
+      $('wx-hint').textContent = copied ? wxHintText() : '复制失败，请长按上方微信号手动复制。';
+      if (copied && canOpenWechat) openWechat();
     }
     clearTimeout(timer);
     caption.textContent = copied ? '已复制' : '请手动复制';
