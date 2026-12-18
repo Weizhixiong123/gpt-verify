@@ -161,6 +161,7 @@
   .rail .wx-action { flex-direction: column; align-items: stretch; padding: 12px; }
   .rail .wx-btn { width: 100%; }
   .rail .wx-perks { flex-direction: column; }
+  .rail .wx-heading .wx-logo { display: none; }
   @media (prefers-color-scheme: dark) {
     .wx { --wx-ink: #7fe0b0; }
     .wx-btn:hover { background: #058a4b; }
@@ -899,7 +900,8 @@ let swapDue = false, wxKey = '';
 function positionWechat(view, failed = false) {
   const done = view === 'v-done';
   // 等满换号时间还没收到码，也算「需要帮忙」：名片从右栏挪到主栏操作按钮下面
-  const help = failed || view === 'v-stop' || view === 'v-renew' || (view === 'v-phone' && swapDue);
+  // 输入 CDK 时的报错（粘贴失败、CDK 输错）买家自己就能改，名片留在右栏不动，免得一报错就跳位置、改文案
+  const help = (failed && view !== 'v-input') || view === 'v-stop' || view === 'v-renew' || (view === 'v-phone' && swapDue);
   const key = `${view}|${help}`;
   if (key === wxKey) return;
   wxKey = key;
