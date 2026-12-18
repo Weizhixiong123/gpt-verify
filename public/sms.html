@@ -114,10 +114,6 @@
   .received .reset { color: var(--accent); text-decoration: none; }
   .received .reset:hover { background: var(--soft); }
 
-  .promo-text { margin: 6px 0 0; font-size: 14px; color: var(--text-2); }
-  .promo-link { margin-top: 16px; display: inline-flex; align-items: center; gap: 6px; color: var(--accent); font-size: 14px; font-weight: 600; text-decoration: none; }
-  .promo-link:hover { text-decoration: underline; }
-  .promo-link .icon { width: 16px; }
   /* 微信客服名片：用微信自己的绿色，和页面的蓝色操作区分开，一眼认出是「加微信」
      结构：左边文字 + 微信号/按钮，右边二维码；窄的时候二维码在右上，按钮占满一行 */
   .wx {
@@ -325,7 +321,7 @@
     .logo { font-size: 24px; }
     .page-title p, .done-head { font-size: 18px; }
     .rail h2, .note-card summary, .rank-head h2 { font-size: 19px; }
-    .ct-alert, .promo-text, .promo-link, .note-card li, .ct-row .k, .sms, .tip, .reset, .rank-grid .top { font-size: 16px; }
+    .ct-alert, .note-card li, .ct-row .k, .sms, .tip, .reset, .rank-grid .top { font-size: 16px; }
     .ct-row { padding-block: 14px; }
     .ct-row b { font-size: 19px; }
     .ct-row button.sm, .used-phone button { font-size: 15px; padding: 8px 14px; }
@@ -600,12 +596,6 @@
           <li><b>Mac 用户</b>建议使用 Chrome 浏览器，Safari 或必应（Bing）可能会拦截短信请求。</li>
         </ul>
       </details>
-
-      <section class="promo" id="promo" hidden>
-        <h2><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 10-12h-8z"/></svg>ChatGPT Plus 充值</h2>
-        <p class="promo-text">3 分钟到账，质保 30 天</p>
-        <a class="promo-link" href="https://gptsuchong.com/" target="_blank" rel="noopener noreferrer">自助充值<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
-      </section>
     </aside>
 
 
@@ -661,7 +651,6 @@ function show(view) {
     subtitle.textContent = received ? '复制下方验证码，返回 ChatGPT 完成手机号验证。' : defaultSubtitle;
     $('guide').hidden = view !== 'v-phone';
     $('notes').hidden = received;
-    $('promo').hidden = !received;
     $('notes').open = view !== 'v-phone';
     positionWechat(view);
     current = view;
