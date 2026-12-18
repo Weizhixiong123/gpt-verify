@@ -32,6 +32,10 @@
 
 网站排名模式下，推荐接口或 5SIM 刷新失败时保留进程内上次成功的完整线路列表，并在后台显示错误；冷启动没有成功刷新时暂不买号。切换到网站排名前会先验证接口和线路，失败则保留原策略。原成功率模式不依赖推荐网站。更换 `COUNTRY_ORDER_URL` 时应保持相同的 `rows` 数据格式。
 
+## 微信客服
+
+在 `.env` 设置 `SUPPORT_WECHAT`，可选填 `PROMO_PLUS_PRICE`（首月价格，单位为元）。把真实客服二维码 PNG 放在数据库同目录的 `wechat.png`（默认 `data/wechat.png`）并重启服务。此图片会公开显示，请只放客服二维码。使用 Docker Compose 时可执行 `docker compose cp ./wechat.png gpt-verify:/app/data/wechat.png`，再执行 `docker compose restart gpt-verify`。修改环境变量后需要重新创建容器。
+
 ## 本地试跑（模拟 5SIM，不花钱）
 
 ```bash

@@ -14,6 +14,8 @@ const { ApiError } = service;
 const BASE = config.basePath;
 
 // 页面读一次缓存，把 __BASE__ 替换成挂载路径
+const qrFile = path.join(path.dirname(config.dbFile), 'wechat.png');
+const wechatQr = config.supportWechat && fs.existsSync(qrFile) ? fs.readFileSync(qrFile) : null;
 const pages = {};
 for (const name of ['sms', 'admin']) {
   pages[name] = fs
@@ -22,10 +24,11 @@ for (const name of ['sms', 'admin']) {
     // 客服联系方式直接写进页面（转义 <，防止配置内容破坏 script 标签）
     .replaceAll(
       '__SUPPORT_JSON__',
-      JSON.stringify({ wechat: config.supportWechat, qq: config.supportQq, promo: config.promoPlusPrice }).replace(/</g, '\\u003c')
+      JSON.stringify({ wechat: config.supportWechat, qr: !!wechatQr, qq: config.supportQq, promo: config.promoPlusPrice }).replace(/</g, '\\u003c')
     );
 }
 const assets = {
+  ...(wechatQr && { '/img/wechat.png': { type: 'image/png', body: wechatQr } }),
   '/theme.css': { type: 'text/css; charset=utf-8', body: fs.readFileSync(path.join(__dirname, 'public', 'theme.css')) },
   '/logo.svg': { type: 'image/svg+xml', body: fs.readFileSync(path.join(__dirname, 'public', 'logo.svg')) },
   // ChatGPT 发送验证码时「短信」按钮在右边 / 左边的两种界面截图

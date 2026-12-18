@@ -118,7 +118,40 @@
   .promo-link { margin-top: 16px; display: inline-flex; align-items: center; gap: 6px; color: var(--accent); font-size: 14px; font-weight: 600; text-decoration: none; }
   .promo-link:hover { text-decoration: underline; }
   .promo-link .icon { width: 16px; }
-  .promo-text b { color: var(--accent); }
+  .wx { display: flex; align-items: center; gap: 18px; text-align: left; }
+  .wx-body { flex: 1; min-width: 0; container-type: inline-size; }
+  .wx-row, .wx-action, .wx-heading { display: flex; align-items: center; gap: 14px; }
+  .wx-row { justify-content: space-between; }
+  .wx-heading { flex-wrap: wrap; gap: 2px 12px; }
+  .wx-heading strong { font: 700 18px/1.4 var(--display); }
+  .wx-price { color: var(--accent); font-size: 13px; white-space: nowrap; }
+  .wx-price b { font: 700 21px/1.2 var(--num); }
+  .wx p { margin: 5px 0 0; color: var(--text-2); font-size: 14px; line-height: 1.5; }
+  .wx-action { justify-content: space-between; gap: 12px; }
+  .wx-id { overflow-wrap: anywhere; font: 600 16px/1.4 var(--num); user-select: all; }
+  .wx button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: none; padding: 10px 15px; min-height: 42px; background: #078452; color: white; border-radius: 10px; font-size: 14px; }
+  .wx button:hover { background: #05643d; }
+  .wx small { display: block; margin-top: 10px; color: var(--text-2); line-height: 1.6; }
+  .wx small:empty { display: none; }
+  .wx figure { flex: none; margin: 0; text-align: center; color: var(--text-2); font-size: 12px; }
+  .wx img { display: block; width: 112px; padding: 5px; background: white; border-radius: 10px; margin: 0 auto 4px; }
+  .center .wx { margin-top: 16px; padding: 20px 24px; border: 1px solid var(--line); border-radius: 14px; }
+  .rail .wx { flex-wrap: wrap; }
+  .rail .wx-body { flex-basis: 195px; }
+  .rail .wx-heading { display: none; }
+  @container (max-width: 540px) {
+    .wx-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .wx-action { padding-top: 12px; border-top: 1px solid var(--line); }
+    .wx button { padding-inline: 12px; min-height: 44px; }
+  }
+  @container (max-width: 235px) {
+    .wx-action { flex-wrap: wrap; gap: 8px; }
+    .wx button { flex-grow: 1; }
+  }
+  @media (max-width: 760px) {
+    .wx figure { display: none; }
+    .center .wx { padding: 16px; }
+  }
 
   /* 仅限 ChatGPT 的提示：很多买家没注意到，放在输入框下和号码下各提醒一次 */
   .only-gpt { display: flex; gap: 8px; align-items: flex-start; margin: 14px 0 0; font-size: 14px; color: var(--text-2); }
@@ -434,6 +467,7 @@
         </div>
         <p class="sms" id="d-text"></p>
         </div>
+        <div id="wx-done"></div>
         <div class="used-phone">
           <div><span>号码国家</span><b id="d-country"></b></div>
           <div class="ph"><span>使用的手机号</span><b><span class="dial" id="d-dial"></span><span id="d-phone"></span></b></div>
@@ -457,6 +491,7 @@
     </section>
 
     <p class="err formerr" id="err" role="alert" hidden></p>
+    <div id="wx-help"></div>
     <div class="links">
       <button class="reset" id="b-reset" hidden>使用其他 CDK</button>
     </div>
@@ -481,8 +516,32 @@
       </section>
       <div class="contact" id="contact" hidden>
         <h2><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14v-3a9 9 0 0 1 18 0v6a4 4 0 0 1-4 4h-4M3 12h4v6H5a2 2 0 0 1-2-2zm18 0h-4v6h3"/></svg>联系客服</h2>
-        <p class="ct-alert">闲鱼回复受限，遇到问题请直接添加客服。</p>
-        <div class="ct-row" id="ct-wx"><span class="k">微信</span><b id="ct-wx-v"></b><button class="sm" data-copy="ct-wx-v">复制</button></div>
+        <div id="wx-home">
+          <section class="wx" id="ct-wx" hidden>
+            <div class="wx-body">
+              <div class="wx-row">
+                <div>
+                  <div class="wx-heading">
+                    <strong id="wx-title"></strong>
+                    <span class="wx-price" id="wx-price" hidden>首月 <b id="wx-amount"></b></span>
+                  </div>
+                  <p id="wx-desc"></p>
+                </div>
+                <div class="wx-action">
+                  <b class="wx-id" id="ct-wx-v"></b>
+                  <button type="button" data-copy="ct-wx-v">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M9.5 3C4.8 3 1 6.1 1 10c0 2.1 1.1 4 3.1 5.3L3.4 18l3-1.5 1.8.4C7.1 12 11.5 8 16.5 8h1.2C16.6 5 13.4 3 9.5 3ZM6.4 9a1.1 1.1 0 1 1 0-2.2 1.1 1.1 0 0 1 0 2.2Zm6-1a1.1 1.1 0 1 1 0-2.2 1.1 1.1 0 0 1 0 2.2Z" fill-rule="evenodd"/>
+                      <path d="M16.3 9.3c-3.8 0-6.9 2.5-6.9 5.7s3.1 5.7 6.9 5.7l2.5-.4 2.5 1.3-.6-2.3c1.5-1 2.5-2.5 2.5-4.3 0-3.2-3.1-5.7-6.9-5.7Zm-2.5 5a1 1 0 1 1 0-2 1 1 0 0 1 0 2Zm5 0a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z" fill-rule="evenodd"/>
+                    </svg><span>复制微信号</span>
+                  </button>
+                </div>
+              </div>
+              <small role="status" id="wx-hint"></small>
+            </div>
+            <figure hidden id="wx-qr"><img id="wx-img" alt="客服微信二维码"><figcaption>微信扫一扫</figcaption></figure>
+          </section>
+        </div>
         <div class="ct-row" id="ct-qq"><span class="k">QQ</span><b id="ct-qq-v"></b><button class="ghost sm" data-copy="ct-qq-v">复制</button></div>
         <ul class="ct-note" id="ct-note" hidden>
           <li>联系时请发送你的 CDK，方便快速处理</li>
@@ -500,11 +559,7 @@
       <section class="promo" id="promo" hidden>
         <h2><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 10-12h-8z"/></svg>ChatGPT Plus 充值</h2>
         <p class="promo-text">3 分钟到账，质保 30 天</p>
-        <div id="promo-support" hidden>
-          <p class="promo-text" id="promo-plus">加客服微信，首月充值仅需 <b id="promo-off"></b> 元</p>
-          <p class="promo-text">添加客服微信，咨询 ChatGPT 永久过验方案。</p>
-        </div>
-        <a class="promo-link" href="https://gptsuchong.com/" target="_blank" rel="noopener noreferrer">前往 GPT 速充<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+        <a class="promo-link" href="https://gptsuchong.com/" target="_blank" rel="noopener noreferrer">自助充值<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
       </section>
     </aside>
 
@@ -556,6 +611,7 @@ function show(view) {
     $('notes').hidden = received;
     $('promo').hidden = !received;
     $('notes').open = view !== 'v-phone';
+    positionWechat(view);
     current = view;
   }
   $('b-reset').hidden = view === 'v-input';
@@ -568,7 +624,11 @@ function show(view) {
   document.querySelectorAll('#steps .s').forEach((s, i) => s.classList.toggle('on', i < reached));
   drawRates();
 }
-function error(msg) { $('err').textContent = msg || ''; $('err').hidden = !msg; }
+function error(msg) {
+  $('err').textContent = msg || '';
+  $('err').hidden = !msg;
+  if (current) positionWechat(current, !!msg);
+}
 function store(v) { try { v ? localStorage.setItem('cdk', v) : localStorage.removeItem('cdk'); } catch {} }
 function stored() { try { return localStorage.getItem('cdk'); } catch { return null; } }
 const now = () => Date.now() + skew;
@@ -762,32 +822,67 @@ $('b-reset').onclick = () => {
   $('cdk').value = ''; show('v-input');
   history.replaceState(null, '', location.pathname);
 };
+const support = __SUPPORT_JSON__;
+$('ct-wx-v').textContent = support.wechat;
+$('ct-wx').hidden = !support.wechat;
+$('ct-qq-v').textContent = support.qq;
+$('ct-qq').hidden = !support.qq;
+if (support.qr) {
+  const img = $('wx-img');
+  img.onload = () => { $('wx-qr').hidden = false; };
+  img.src = BASE + '/img/wechat.png';
+}
+
+function positionWechat(view, failed = false) {
+  const done = view === 'v-done';
+  const help = failed || view === 'v-stop' || view === 'v-renew';
+  const slot = $(done ? 'wx-done' : help ? 'wx-help' : 'wx-home');
+  const card = $('ct-wx');
+  if (card.parentNode !== slot) slot.append(card);
+  $('wx-hint').textContent = '';
+  $('wx-title').textContent = done ? 'ChatGPT Plus' : '联系微信客服';
+  $('wx-price').hidden = !done || !support.promo;
+  $('wx-amount').textContent = '¥' + support.promo;
+  $('wx-desc').textContent = done ? '加微信咨询充值与售后'
+    : help ? '添加微信，说明遇到的问题，方便客服帮你排查。'
+    : view === 'v-phone' ? '一直收不到短信？可以添加微信咨询。' : '遇到问题？通过微信联系客服。';
+  $('contact').hidden = !support.qq && (!support.wechat || (slot !== $('wx-home') && view === 'v-input'));
+}
+
+async function copyValue(el) {
+  try {
+    await navigator.clipboard.writeText(el.textContent);
+    return true;
+  } catch {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const sel = getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+    try {
+      if (!document.execCommand('copy')) return false;
+      sel.removeAllRanges();
+      return true;
+    } catch { return false; }
+  }
+}
+
 document.querySelectorAll('[data-copy]').forEach((btn) => {
+  const caption = btn.querySelector('span') || btn;
+  const label = caption.textContent;
+  let timer;
   btn.onclick = async () => {
-    const el = $(btn.dataset.copy);
-    try { await navigator.clipboard.writeText(el.textContent); }
-    catch {
-      const r = document.createRange(); r.selectNodeContents(el);
-      const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); document.execCommand('copy'); sel.removeAllRanges();
+    const copied = await copyValue($(btn.dataset.copy));
+    if (btn.dataset.copy === 'ct-wx-v') {
+      $('wx-hint').textContent = copied
+        ? '已复制。打开微信，点右上角「+」→「添加朋友」，粘贴微信号搜索。'
+        : '复制失败，请手动复制上方微信号。';
     }
-    const label = btn.dataset.label || (btn.dataset.label = btn.textContent);
-    btn.textContent = '已复制'; setTimeout(() => (btn.textContent = label), 1500);
+    clearTimeout(timer);
+    caption.textContent = copied ? '已复制' : '请手动复制';
+    timer = setTimeout(() => (caption.textContent = label), 1800);
   };
 });
-
-// 客服联系方式（服务端从 .env 的 SUPPORT_WECHAT / SUPPORT_QQ 注入，留空就不显示）
-(() => {
-  const sp = __SUPPORT_JSON__;
-  $('ct-wx-v').textContent = sp.wechat || '';
-  $('ct-qq-v').textContent = sp.qq || '';
-  $('ct-wx').hidden = !sp.wechat;
-  $('ct-qq').hidden = !sp.qq;
-  $('contact').hidden = !sp.wechat && !sp.qq;
-  // Plus 充值推荐只出现在「验证码已收到」页面里
-  $('promo-off').textContent = sp.promo || '';
-  $('promo-plus').hidden = !sp.promo;
-  $('promo-support').hidden = !sp.wechat;
-})();
 
 // 实时接码成功率
 let rates = null;
